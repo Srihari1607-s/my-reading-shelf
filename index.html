@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#24180f">
+<title>My Reading Shelf</title>
+<style>
+:root{--ink:#2a1c13;--paper:#f3eadb;--muted:#8a7662;--wood:#684329;--wood-dark:#392316;--gold:#c49a61}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#f8f0e4,#e5d5bf 75%);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+header{max-width:1180px;margin:auto;padding:42px 28px 22px;display:flex;justify-content:space-between;align-items:end;gap:20px}
+.eyebrow{font:600 11px/1.4 Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#927451}
+h1{font-size:clamp(34px,5vw,58px);font-weight:400;margin:8px 0 5px;letter-spacing:-.04em}
+.subtitle{color:#796753;font-size:16px;margin:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+button{cursor:pointer;border:0;font:600 12px Arial,sans-serif;letter-spacing:.04em;border-radius:4px;padding:12px 15px;transition:.2s}
+button:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.primary{background:#4b3020;color:#fff7eb;box-shadow:0 3px 8px #3b251c30}
+.secondary{background:#e7d8c3;color:#513923;border:1px solid #cbb79a}
+main{max-width:1180px;margin:0 auto;padding:10px 28px 70px}
+.shelf-note{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 17px;color:#806c55;font:11px Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.shelf{position:relative;padding:22px 24px 0;background:linear-gradient(90deg,#2f1d13,#583820 8%,#704a2e 50%,#51321f 94%,#2c1a11);border:7px solid #3b2417;border-bottom:0;box-shadow:inset 0 0 22px #1b100b80,0 18px 32px #49311f30}
+.shelf:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(2deg,transparent 0 32px,#ffffff08 33px,#0000000b 35px);pointer-events:none}
+.books-row{height:220px;display:flex;align-items:stretch;gap:5px;padding:0 7px;position:relative;z-index:1}
+.book{position:relative;min-width:42px;max-width:88px;flex:1 1 0;border:1px solid #1d140e66;border-radius:3px 3px 1px 1px;color:#f8edda;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;box-shadow:inset 5px 0 7px #ffffff20,inset -4px 0 7px #00000028,2px 0 3px #1d100d80;transition:transform .2s,filter .2s;transform-origin:bottom}
+.book:hover{transform:translateY(-10px);filter:brightness(1.12);z-index:3}
+.book:before{content:"";position:absolute;left:5px;top:0;bottom:0;width:1px;background:#ffffff35}
+.book:after{content:"";position:absolute;right:4px;top:0;bottom:0;width:1px;background:#00000020}
+.spine-title{writing-mode:vertical-rl;transform:rotate(180deg);font-size:clamp(10px,1.1vw,14px);line-height:1.2;text-align:center;max-height:86%;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;text-shadow:0 1px 2px #0008;padding:7px 0}
+.spine-author{position:absolute;bottom:8px;left:3px;right:3px;font:8px Arial,sans-serif;text-align:center;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelf-board{height:18px;background:linear-gradient(#956b45,#684329 35%,#3b2417);margin:0 -24px;box-shadow:0 7px 10px #24150d55;position:relative;z-index:2}
+.shelf-board:after{content:"";position:absolute;inset:2px 0 auto;height:2px;background:#c49a6a55}
+.empty{color:#e8d5bb;text-align:center;padding:70px 12px;font-style:italic;opacity:.8}
+.caption{font:12px Arial,sans-serif;color:#927d65;text-align:center;margin:22px 0}
+footer{max-width:1180px;margin:auto;padding:0 28px 35px;color:#917d66;font:11px Arial,sans-serif}
+.overlay{position:fixed;inset:0;background:#160e0bc2;z-index:10;opacity:0;visibility:hidden;transition:.25s}
+.overlay.show{opacity:1;visibility:visible}
+.detail{position:fixed;z-index:11;top:0;right:0;height:100%;width:min(540px,94vw);background:var(--paper);box-shadow:-18px 0 55px #0005;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.75,.25,1);padding:34px clamp(24px,5vw,48px);overflow:auto}
+.detail.show{transform:translateX(0)}
+.close{float:right;background:transparent;color:#624a35;font-size:24px;padding:0 4px}
+.detail-kicker{font:600 10px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#987b55;margin-top:28px}
+.detail h2{font-size:clamp(30px,5vw,43px);line-height:1.05;font-weight:400;margin:12px 0 7px}
+.detail .byline{color:#806d58;font-style:italic;font-size:17px}
+.rule{height:1px;background:#d7c6ad;margin:25px 0}
+.detail h3{font:600 10px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#92734e;margin:23px 0 9px}
+.detail p{font-size:16px;line-height:1.75;white-space:pre-wrap;margin:0;color:#433226}
+.detail .empty-thought{color:#9a8975;font-style:italic}
+.detail-actions{display:flex;gap:8px;margin-top:30px;flex-wrap:wrap}
+.form-wrap{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:18px;background:#160e0bc9}
+.form-wrap.show{display:grid}
+.form-card{background:var(--paper);width:min(570px,100%);max-height:92vh;overflow:auto;padding:28px;border-radius:5px;box-shadow:0 20px 70px #0006}
+.form-head{display:flex;justify-content:space-between;align-items:center}
+.form-head h2{font-size:30px;font-weight:400;margin:0}
+.form-card label{display:block;font:600 10px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#80694f;margin:17px 0 7px}
+input,textarea{width:100%;border:1px solid #cbb99f;background:#fffaf2;padding:11px 12px;font:15px Georgia,serif;color:var(--ink);border-radius:3px}
+textarea{min-height:105px;resize:vertical;line-height:1.5}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+input[type=color]{height:42px;padding:4px}
+@media(max-width:650px){header{display:block;padding-top:30px}.actions{margin-top:20px}.books-row{height:180px;gap:3px;padding:0 3px}.shelf{padding:16px 12px 0}.shelf-board{margin:0 -12px}.book{min-width:25px}.spine-title{font-size:10px}.spine-author{font-size:6px}.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="eyebrow">A personal reading archive</div><h1>My Reading Shelf</h1><p class="subtitle">Books I've read, and the thoughts I kept.</p></div>
+  <div class="actions"><button class="secondary" id="exportBtn">Export my shelf</button><button class="primary" id="addBtn">＋ Add a book</button></div>
+</header>
+<main>
+  <div class="shelf-note"><span id="count">My bookshelf</span><span>Click a spine to revisit a book</span></div>
+  <div id="shelves"></div>
+  <p class="caption">Every spine holds a story. Every story leaves something behind.</p>
+</main>
+<footer>Your shelf is saved in this browser. Export your books regularly to keep a backup or move them to another device.</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="detail" id="detail" aria-modal="true" role="dialog">
+  <button class="close" id="closeDetail" aria-label="Close">×</button>
+  <div class="detail-kicker">From the bookshelf</div>
+  <h2 id="detailTitle"></h2><div class="byline" id="detailAuthor"></div>
+  <div class="rule"></div>
+  <h3>My summary</h3><p id="detailSummary"></p>
+  <h3>My thoughts</h3><p id="detailThoughts"></p>
+  <div class="detail-actions"><button class="secondary" id="editBtn">Edit this book</button><button class="secondary" id="deleteBtn">Remove from shelf</button></div>
+</aside>
+
+<div class="form-wrap" id="formWrap">
+  <form class="form-card" id="bookForm">
+    <div class="form-head"><h2 id="formTitle">Add a book</h2><button type="button" class="close" id="closeForm">×</button></div>
+    <label for="title">Book title</label><input id="title" required maxlength="100" placeholder="e.g. The Shadow of the Wind">
+    <div class="form-grid">
+      <div><label for="author">Author</label><input id="author" maxlength="80" placeholder="e.g. Carlos Ruiz Zafón"></div>
+      <div><label for="readDate">When I read it</label><input id="readDate" placeholder="e.g. November 2026"></div>
+    </div>
+    <div class="form-grid">
+      <div><label for="spineColor">Spine colour</label><input id="spineColor" type="color" value="#31554b"></div>
+      <div><label for="spineWidth">Book thickness</label><input id="spineWidth" type="range" min="1" max="5" value="3" style="margin-top:13px"></div>
+    </div>
+    <label for="summary">My summary</label><textarea id="summary" placeholder="A few lines about what the book is about…"></textarea>
+    <label for="thoughts">My thoughts</label><textarea id="thoughts" placeholder="What did you think? What stayed with you?"></textarea>
+    <div class="form-buttons"><button type="button" class="secondary" id="cancelForm">Cancel</button><button class="primary" type="submit">Save to bookshelf</button></div>
+  </form>
+</div>
+<script>
+const starterBooks = [
+ {id:"pines",title:"Pines",author:"Blake Crouch",color:"#365b50",width:2,readDate:"2026",summary:"",thoughts:""},
+ {id:"wayward",title:"Wayward",author:"Blake Crouch",color:"#9a4637",width:2,readDate:"2026",summary:"",thoughts:""},
+ {id:"last-town",title:"The Last Town",author:"Blake Crouch",color:"#344a70",width:2,readDate:"2026",summary:"",thoughts:""},
+ {id:"circe",title:"Circe",author:"Madeline Miller",color:"#a47b35",width:2,readDate:"2026",summary:"",thoughts:""},
+ {id:"frozen-river",title:"The Frozen River",author:"Ariel Lawhon",color:"#567a87",width:2,readDate:"2026",summary:"",thoughts:""},
+ {id:"112263",title:"11.22.63",author:"Stephen King",color:"#6c463c",width:3,readDate:"2026",summary:"",thoughts:""},
+ {id:"project-hail-mary",title:"Project Hail Mary",author:"Andy Weir",color:"#9b793e",width:3,readDate:"2026",summary:"",thoughts:""},
+ {id:"the-martian",title:"The Martian",author:"Andy Weir",color:"#a64e36",width:2,readDate:"2026",summary:"",thoughts:""},
+ {id:"impossible-fortune",title:"The Impossible Fortune",author:"Richard Osman",color:"#526b48",width:2,readDate:"2026",summary:"",thoughts:""},
+ {id:"last-devil",title:"The Last Devil to Die",author:"Richard Osman",color:"#76505c",width:2,readDate:"2026",summary:"",thoughts:""},
+ {id:"man-died-twice",title:"The Man Who Died Twice",author:"Richard Osman",color:"#42677a",width:2,readDate:"2026",summary:"",thoughts:""},
+ {id:"catching-fire",title:"Catching Fire",author:"Suzanne Collins",color:"#a34b32",width:2,readDate:"2026",summary:"",thoughts:""},
+ {id:"mockingjay",title:"Mockingjay",author:"Suzanne Collins",color:"#4b4b43",width:2,readDate:"2026",summary:"",thoughts:""}
+];
+let books = JSON.parse(localStorage.getItem("readingShelfBooks") || "null") || starterBooks;
+let selectedId = null;
+const $ = id => document.getElementById(id);
+const save = () => localStorage.setItem("readingShelfBooks",JSON.stringify(books));
+function render(){
+  $("count").textContent = `${books.length} ${books.length===1?"book":"books"} on my shelf`;
+  const host=$("shelves");host.innerHTML="";
+  if(!books.length){host.innerHTML='<div class="shelf"><div class="empty">Your shelf is waiting for its first story.</div><div class="shelf-board"></div></div>';return;}
+  for(let i=0;i<books.length;i+=7){
+    const shelf=document.createElement("section");shelf.className="shelf";
+    const row=document.createElement("div");row.className="books-row";
+    books.slice(i,i+7).forEach(book=>{
+      const el=document.createElement("button");el.type="button";el.className="book";
+      el.style.background=`linear-gradient(90deg,${shade(book.color,-22)},${book.color} 22%,${book.color} 78%,${shade(book.color,-18)})`;
+      el.style.flex=`${book.width||2} 1 0`;el.setAttribute("aria-label",`${book.title} by ${book.author||"Unknown author"}`);
+      const title=document.createElement("span");title.className="spine-title";title.textContent=book.title;
+      const author=document.createElement("span");author.className="spine-author";author.textContent=book.author||"";
+      el.append(title,author);el.addEventListener("click",()=>openBook(book.id));row.append(el);
+    });
+    shelf.append(row);const board=document.createElement("div");board.className="shelf-board";shelf.append(board);host.append(shelf);
+  }
+}
+function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));return `rgb(${r},${g},${b})`;}
+function openBook(id){
+ selectedId=id;const b=books.find(x=>x.id===id);if(!b)return;
+ $("detailTitle").textContent=b.title;$("detailAuthor").textContent=[b.author,b.readDate].filter(Boolean).join(" · ");
+ $("detailSummary").textContent=b.summary||"You haven't added a summary yet.";
+ $("detailThoughts").textContent=b.thoughts||"Your thoughts on this book will live here.";
+ $("detailSummary").classList.toggle("empty-thought",!b.summary);$("detailThoughts").classList.toggle("empty-thought",!b.thoughts);
+ $("overlay").classList.add("show");$("detail").classList.add("show");
+}
+function closeBook(){$("overlay").classList.remove("show");$("detail").classList.remove("show");}
+function showForm(book){
+ $("bookForm").reset();$("formTitle").textContent=book?"Edit book":"Add a book";
+ $("title").value=book?.title||"";$("author").value=book?.author||"";$("readDate").value=book?.readDate||"";
+ $("spineColor").value=book?.color||"#31554b";$("spineWidth").value=book?.width||3;
+ $("summary").value=book?.summary||"";$("thoughts").value=book?.thoughts||"";
+ $("formWrap").classList.add("show");
+}
+function hideForm(){$("formWrap").classList.remove("show");}
+$("addBtn").onclick=()=>showForm(null);
+$("closeDetail").onclick=closeBook;$("overlay").onclick=closeBook;
+$("closeForm").onclick=hideForm;$("cancelForm").onclick=hideForm;
+$("editBtn").onclick=()=>{const b=books.find(x=>x.id===selectedId);closeBook();showForm(b);};
+$("deleteBtn").onclick=()=>{if(confirm("Remove this book from your shelf?")){books=books.filter(b=>b.id!==selectedId);save();closeBook();render();}};
+$("bookForm").onsubmit=e=>{
+ e.preventDefault();const data={title:$("title").value.trim(),author:$("author").value.trim(),readDate:$("readDate").value.trim(),color:$("spineColor").value,width:Number($("spineWidth").value),summary:$("summary").value.trim(),thoughts:$("thoughts").value.trim()};
+ if(selectedId && books.some(b=>b.id===selectedId)){books=books.map(b=>b.id===selectedId?{...b,...data}:b);}
+ else{books.push({id:"book-"+Date.now(),...data});}
+ save();hideForm();render();selectedId=null;
+};
+$("exportBtn").onclick=()=>{
+ const blob=new Blob([JSON.stringify(books,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="my-reading-shelf.json";a.click();URL.revokeObjectURL(url);
+};
+render();
+</script>
+</body>
+</html>
