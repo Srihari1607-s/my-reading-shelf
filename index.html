@@ -25,6 +25,7 @@ main{max-width:1180px;margin:0 auto;padding:10px 28px 70px}
 .books-row{height:220px;display:flex;align-items:stretch;gap:5px;padding:0 7px;position:relative;z-index:1}
 .book{position:relative;min-width:42px;max-width:88px;flex:1 1 0;border:1px solid #1d140e66;border-radius:3px 3px 1px 1px;color:#f8edda;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;box-shadow:inset 5px 0 7px #ffffff20,inset -4px 0 7px #00000028,2px 0 3px #1d100d80;transition:transform .2s,filter .2s;transform-origin:bottom}
 .book:hover{transform:translateY(-10px);filter:brightness(1.12);z-index:3}
+.book.pulling{transform:translateY(-27px) translateX(9px) scale(1.08) rotate(1deg);filter:brightness(1.18);z-index:10;box-shadow:inset 5px 0 7px #ffffff35,inset -4px 0 7px #00000028,8px 12px 18px #1d100d99;transition:transform .24s cubic-bezier(.2,.8,.25,1),filter .24s,box-shadow .24s}
 .book:before{content:"";position:absolute;left:5px;top:0;bottom:0;width:1px;background:#ffffff35}
 .book:after{content:"";position:absolute;right:4px;top:0;bottom:0;width:1px;background:#00000020}
 .spine-title{writing-mode:vertical-rl;transform:rotate(180deg);font-size:clamp(10px,1.1vw,14px);line-height:1.2;text-align:center;max-height:86%;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;text-shadow:0 1px 2px #0008;padding:7px 0}
@@ -134,21 +135,24 @@ function render(){
       el.style.flex=`${book.width||2} 1 0`;el.setAttribute("aria-label",`${book.title} by ${book.author||"Unknown author"}`);
       const title=document.createElement("span");title.className="spine-title";title.textContent=book.title;
       const author=document.createElement("span");author.className="spine-author";author.textContent=book.author||"";
-      el.append(title,author);el.addEventListener("click",()=>openBook(book.id));row.append(el);
+      el.append(title,author);el.addEventListener("click",()=>openBook(book.id,el));row.append(el);
     });
     shelf.append(row);const board=document.createElement("div");board.className="shelf-board";shelf.append(board);host.append(shelf);
   }
 }
 function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));return `rgb(${r},${g},${b})`;}
-function openBook(id){
+function openBook(id,element){
  selectedId=id;const b=books.find(x=>x.id===id);if(!b)return;
+ document.querySelectorAll('.book.pulling').forEach(el=>el.classList.remove('pulling'));
+ if(element) element.classList.add('pulling');
  $("detailTitle").textContent=b.title;$("detailAuthor").textContent=[b.author,b.readDate].filter(Boolean).join(" · ");
  $("detailSummary").textContent=b.summary||"You haven't added a summary yet.";
  $("detailThoughts").textContent=b.thoughts||"Your thoughts on this book will live here.";
  $("detailSummary").classList.toggle("empty-thought",!b.summary);$("detailThoughts").classList.toggle("empty-thought",!b.thoughts);
- $("overlay").classList.add("show");$("detail").classList.add("show");
+ $("overlay").classList.add("show");
+ window.setTimeout(()=>$("detail").classList.add("show"),240);
 }
-function closeBook(){$("overlay").classList.remove("show");$("detail").classList.remove("show");}
+function closeBook(){$("overlay").classList.remove("show");$("detail").classList.remove("show");document.querySelectorAll(".book.pulling").forEach(el=>el.classList.remove("pulling"));}
 function showForm(book){
  $("bookForm").reset();$("formTitle").textContent=book?"Edit book":"Add a book";
  $("title").value=book?.title||"";$("author").value=book?.author||"";$("readDate").value=book?.readDate||"";
